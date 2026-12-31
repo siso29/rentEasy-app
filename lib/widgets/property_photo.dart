@@ -47,7 +47,24 @@ class PropertyPhoto extends StatelessWidget {
     }
 
     final safeIndex = index.clamp(0, property.imagePaths.length - 1);
-    final file = File(property.imagePaths[safeIndex]);
+    final source = property.imagePaths[safeIndex];
+
+    if (source.startsWith('http://') || source.startsWith('https://')) {
+      return Image.network(
+        source,
+        fit: fit,
+        width: double.infinity,
+        height: double.infinity,
+        errorBuilder: (context, error, stackTrace) {
+          return PropertyPhotoPlaceholder(
+            category: property.category,
+            iconSize: iconSize,
+          );
+        },
+      );
+    }
+
+    final file = File(source);
 
     return Image.file(
       file,
